@@ -3,7 +3,8 @@
 import { useRef, useState } from 'react';
 import { envoyerPhoto, retirerPhoto } from '../lib/images.js';
 
-export default function BoutonPhoto({ table, ligne, apres }) {
+// apercu : photo de démonstration à montrer quand la coach n'a pas encore mis la sienne
+export default function BoutonPhoto({ table, ligne, apres, apercu = null }) {
   const champ = useRef(null);
   const [etat, setEtat] = useState(''); // '', 'envoi', 'erreur'
 
@@ -23,6 +24,7 @@ export default function BoutonPhoto({ table, ligne, apres }) {
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
       {ligne.image_url
         ? <img src={ligne.image_url} alt="" style={{ width: 56, height: 56, borderRadius: 14, objectFit: 'cover', flex: 'none' }} />
+        : apercu ? <img src={apercu} alt="" title="Photo de démonstration" style={{ width: 56, height: 56, borderRadius: 14, objectFit: 'cover', flex: 'none', opacity: .8 }} />
         : <div style={{ width: 56, height: 56, borderRadius: 14, background: 'var(--piste)', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--texte-2)', fontSize: 11, textAlign: 'center' }}>Pas de photo</div>}
       <input ref={champ} type="file" accept="image/*" hidden onChange={choisir} />
       <button type="button" className="btn btn-doux" style={{ fontSize: 13 }} disabled={etat === 'envoi'} onClick={() => champ.current.click()}>

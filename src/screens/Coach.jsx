@@ -10,6 +10,8 @@ import { calculerPlan, kcalRecette, fr } from '../lib/calculs.js';
 import { cleDuJour } from '../lib/stockage.js';
 import Pastilles from '../components/Pastilles.jsx';
 import BoutonPhoto from '../components/BoutonPhoto.jsx';
+import { photosParDefaut } from '../lib/mediasExercices.js';
+import { photoRecetteParDefaut } from '../data/creditsPhotos.js';
 import FormRecette from './FormRecette.jsx';
 import FormExercice from './FormExercice.jsx';
 
@@ -159,7 +161,7 @@ function GestionRecettes({ rechargerContenu }) {
           </div>
           <BoutonMasquer table="recettes" ligne={r} apres={apres} />
           </div>
-          <BoutonPhoto table="recettes" ligne={r} apres={apres} />
+          <BoutonPhoto table="recettes" ligne={r} apres={apres} apercu={photoRecetteParDefaut(r.id)} />
         </div>
       ))}
     </div>
@@ -188,7 +190,7 @@ function GestionExercices({ rechargerContenu }) {
           </div>
           <BoutonMasquer table="exercices" ligne={e} apres={apres} />
           </div>
-          <BoutonPhoto table="exercices" ligne={e} apres={apres} />
+          <BoutonPhoto table="exercices" ligne={e} apres={apres} apercu={photosParDefaut(e.id)[0]} />
         </div>
       ))}
     </div>

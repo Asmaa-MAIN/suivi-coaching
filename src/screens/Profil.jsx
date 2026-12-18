@@ -6,6 +6,7 @@ import { useState } from 'react';
 import Pastilles from '../components/Pastilles.jsx';
 import InstallerApp from '../components/InstallerApp.jsx';
 import { supabase } from '../lib/supabase.js';
+import Credits from './Credits.jsx';
 import { RYTHME, fr } from '../lib/calculs.js';
 
 // estCoach : seule la coach voit les boutons − / + de l'ajustement
@@ -15,6 +16,7 @@ export default function Profil({ profil, setProfil, plan, estCoach = true, compt
   const maj = (cle) => (valeur) => setProfil((p) => ({ ...p, [cle]: valeur }));
   const champ = (cle) => (e) => maj(cle)(e.target.value);
 
+  const [credits, setCredits] = useState(false);
   const coach = profil.coach || 0;
   const texteCoach = (coach > 0 ? '+' : coach < 0 ? '−' : '') + Math.abs(coach) + ' kcal par jour';
 
@@ -135,6 +137,9 @@ export default function Profil({ profil, setProfil, plan, estCoach = true, compt
       <InstallerApp />
 
       {compte && <MonCompte compte={compte} />}
+
+      <button type="button" className="btn btn-lien" style={{ alignSelf: 'center', color: 'var(--texte-2)', fontSize: 13 }} onClick={() => setCredits(true)}>Crédits photos</button>
+      {credits && <Credits fermer={() => setCredits(false)} />}
     </div>
   );
 }

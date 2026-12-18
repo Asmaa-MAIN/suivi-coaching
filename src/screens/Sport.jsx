@@ -4,6 +4,8 @@
 // =====================================================================
 import { useState } from 'react';
 import { construireProgramme, exerciceSuivant } from '../lib/programme.js';
+import { lienVideo } from '../lib/mediasExercices.js';
+import PhotosAnimees from '../components/PhotosAnimees.jsx';
 
 const NOM_LIEU = { S: 'Salle', M: 'Maison' };
 
@@ -49,13 +51,12 @@ export default function Sport({ profil, exercices, remplacements, setRemplacemen
                   {seance.exos.map((e) => {
                     const exo = parId[e.id];
                     return (
-                      <div key={e.cle} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--fond)', borderRadius: 16, padding: exo.img ? 10 : '10px 10px 10px 14px' }}>
-                        {exo.img && (
-                          <button type="button" aria-label={`Voir la photo : ${exo.nom}`} onClick={() => setPhoto(exo)}
-                            style={{ flex: 'none', width: 56, height: 56, padding: 0, border: 0, borderRadius: 12, overflow: 'hidden', background: 'none' }}>
-                            <img src={exo.img} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                          </button>
-                        )}
+                      <div key={e.cle} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--fond)', borderRadius: 16, padding: 10 }}>
+                        {/* Photo (animée départ / arrivée) : touche pour voir comment faire */}
+                        <button type="button" aria-label={`Comment faire : ${exo.nom}`} onClick={() => setPhoto(exo)}
+                          style={{ flex: 'none', width: 60, height: 60, padding: 0, border: 0, borderRadius: 12, overflow: 'hidden', background: 'var(--violet-clair)', color: 'var(--violet-fonce)', fontSize: 11, fontWeight: 700 }}>
+                          {exo.photos.length ? <PhotosAnimees photos={exo.photos} /> : 'Vidéo'}
+                        </button>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--violet-fonce)' }}>{e.muscle}</div>
                           <div style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.25 }}>{exo.nom}</div>
@@ -73,14 +74,30 @@ export default function Sport({ profil, exercices, remplacements, setRemplacemen
         })}
       </div>
 
-      {/* Photo agrandie : touche n'importe où pour fermer */}
+      {/* Fiche « comment faire » : photos en grand + lien vers des vidéos */}
       {photo && (
-        <button type="button" aria-label="Fermer la photo" onClick={() => setPhoto(null)}
-          style={{ position: 'fixed', inset: 0, zIndex: 20, background: 'rgba(30, 8, 45, .85)', border: 0, padding: 18, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, color: '#fff' }}>
-          <img src={photo.img} alt={photo.nom} style={{ maxWidth: '100%', maxHeight: '75vh', borderRadius: 22, objectFit: 'contain' }} />
-          <span style={{ font: "700 20px/1.2 'Bricolage Grotesque', sans-serif" }}>{photo.nom}</span>
-          <span style={{ fontSize: 14, opacity: .8 }}>Touche pour fermer</span>
-        </button>
+        <div role="dialog" aria-label={photo.nom} onClick={() => setPhoto(null)}
+          style={{ position: 'fixed', inset: 0, zIndex: 20, background: 'rgba(30, 8, 45, .88)', padding: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div onClick={(ev) => ev.stopPropagation()}
+            style={{ width: '100%', maxWidth: 440, background: '#fff', borderRadius: 28, padding: 16, display: 'flex', flexDirection: 'column', gap: 12, color: 'var(--texte)' }}>
+            {photo.photos.length > 0 && (
+              <div style={{ borderRadius: 20, overflow: 'hidden', aspectRatio: '3 / 2', background: 'var(--piste)' }}>
+                <PhotosAnimees photos={photo.photos} legendes />
+              </div>
+            )}
+            <div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--violet-fonce)' }}>{photo.muscle}</div>
+              <div style={{ font: "700 22px/1.2 'Bricolage Grotesque', sans-serif" }}>{photo.nom}</div>
+              <div style={{ fontSize: 14, color: 'var(--texte-2)' }}>{photo.series}</div>
+            </div>
+            <a href={lienVideo(photo.nom)} target="_blank" rel="noopener noreferrer" className="btn btn-rose btn-grand"
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, textDecoration: 'none' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+              Voir des vidéos de l'exercice
+            </a>
+            <button type="button" className="btn btn-contour" onClick={() => setPhoto(null)}>Fermer</button>
+          </div>
+        </div>
       )}
     </div>
   );
