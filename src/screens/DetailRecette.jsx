@@ -20,6 +20,10 @@ export default function DetailRecette({ recettes, idRecette, idRepas, objectif, 
           Retour
         </button>
 
+        {r.img && (
+          <img src={r.img} alt={r.n} style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 22, display: 'block' }} />
+        )}
+
         <div>
           <div className="surtitre">{repas.nom} · {r.t} min</div>
           <h1 className="h1" style={{ margin: '4px 0 0', fontSize: 28, lineHeight: 1.15 }}>{r.n}</h1>

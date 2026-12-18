@@ -9,6 +9,7 @@ import { VERS_ECRAN } from '../lib/donnees.js';
 import { calculerPlan, kcalRecette, fr } from '../lib/calculs.js';
 import { cleDuJour } from '../lib/stockage.js';
 import Pastilles from '../components/Pastilles.jsx';
+import BoutonPhoto from '../components/BoutonPhoto.jsx';
 import FormRecette from './FormRecette.jsx';
 import FormExercice from './FormExercice.jsx';
 
@@ -145,9 +146,10 @@ function GestionRecettes({ rechargerContenu }) {
   return (
     <div className="pile-s">
       <button type="button" className="btn btn-rose btn-grand" onClick={() => setAjout(true)}>Ajouter une recette</button>
-      <div className="petit">Une recette masquée n'est plus proposée à tes clientes.</div>
+      <div className="petit">Une recette masquée n'est plus proposée à tes clientes. Ajoute une photo pour qu'elles voient à quoi ressemble le plat.</div>
       {!liste ? <div className="sous-titre">Chargement…</div> : liste.map((r) => (
-        <div key={r.id} className="carte" style={{ padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, opacity: r.actif ? 1 : 0.55 }}>
+        <div key={r.id} className="carte" style={{ padding: 14, gap: 10, opacity: r.actif ? 1 : 0.55 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="surtitre">{r.repas.map((x) => NOM_REPAS[x]).join(' · ')} · {r.temps} min</div>
             <div style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.25 }}>{r.nom}</div>
@@ -156,6 +158,8 @@ function GestionRecettes({ rechargerContenu }) {
             </div>
           </div>
           <BoutonMasquer table="recettes" ligne={r} apres={apres} />
+          </div>
+          <BoutonPhoto table="recettes" ligne={r} apres={apres} />
         </div>
       ))}
     </div>
@@ -173,15 +177,18 @@ function GestionExercices({ rechargerContenu }) {
   return (
     <div className="pile-s">
       <button type="button" className="btn btn-rose btn-grand" onClick={() => setAjout(true)}>Ajouter un exercice</button>
-      <div className="petit">Un exercice masqué n'est plus proposé dans les programmes.</div>
+      <div className="petit">Un exercice masqué n'est plus proposé dans les programmes. Ajoute une photo pour montrer la bonne position.</div>
       {!liste ? <div className="sous-titre">Chargement…</div> : liste.map((e) => (
-        <div key={e.id} className="carte" style={{ padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, opacity: e.actif ? 1 : 0.55 }}>
+        <div key={e.id} className="carte" style={{ padding: 14, gap: 10, opacity: e.actif ? 1 : 0.55 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--violet-fonce)' }}>{e.muscle} · {NOM_LIEU[e.lieu]}</div>
             <div style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.25 }}>{e.nom}</div>
             <div style={{ fontSize: 13, color: 'var(--texte-2)' }}>{e.series}</div>
           </div>
           <BoutonMasquer table="exercices" ligne={e} apres={apres} />
+          </div>
+          <BoutonPhoto table="exercices" ligne={e} apres={apres} />
         </div>
       ))}
     </div>

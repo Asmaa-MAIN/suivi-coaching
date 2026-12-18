@@ -9,6 +9,7 @@ const NOM_LIEU = { S: 'Salle', M: 'Maison' };
 
 export default function Sport({ profil, exercices, remplacements, setRemplacements }) {
   const [ouverte, setOuverte] = useState(0); // séance dépliée (-1 = aucune)
+  const [photo, setPhoto] = useState(null); // { img, nom } quand une photo est agrandie
   const programme = construireProgramme(profil, exercices, remplacements);
   const parId = Object.fromEntries(exercices.map((e) => [e.id, e]));
 
@@ -48,7 +49,13 @@ export default function Sport({ profil, exercices, remplacements, setRemplacemen
                   {seance.exos.map((e) => {
                     const exo = parId[e.id];
                     return (
-                      <div key={e.cle} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--fond)', borderRadius: 16, padding: '10px 10px 10px 14px' }}>
+                      <div key={e.cle} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--fond)', borderRadius: 16, padding: exo.img ? 10 : '10px 10px 10px 14px' }}>
+                        {exo.img && (
+                          <button type="button" aria-label={`Voir la photo : ${exo.nom}`} onClick={() => setPhoto(exo)}
+                            style={{ flex: 'none', width: 56, height: 56, padding: 0, border: 0, borderRadius: 12, overflow: 'hidden', background: 'none' }}>
+                            <img src={exo.img} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                          </button>
+                        )}
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--violet-fonce)' }}>{e.muscle}</div>
                           <div style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.25 }}>{exo.nom}</div>
@@ -65,6 +72,16 @@ export default function Sport({ profil, exercices, remplacements, setRemplacemen
           );
         })}
       </div>
+
+      {/* Photo agrandie : touche n'importe où pour fermer */}
+      {photo && (
+        <button type="button" aria-label="Fermer la photo" onClick={() => setPhoto(null)}
+          style={{ position: 'fixed', inset: 0, zIndex: 20, background: 'rgba(30, 8, 45, .85)', border: 0, padding: 18, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, color: '#fff' }}>
+          <img src={photo.img} alt={photo.nom} style={{ maxWidth: '100%', maxHeight: '75vh', borderRadius: 22, objectFit: 'contain' }} />
+          <span style={{ font: "700 20px/1.2 'Bricolage Grotesque', sans-serif" }}>{photo.nom}</span>
+          <span style={{ fontSize: 14, opacity: .8 }}>Touche pour fermer</span>
+        </button>
+      )}
     </div>
   );
 }

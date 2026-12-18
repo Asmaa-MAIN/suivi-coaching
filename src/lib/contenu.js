@@ -24,9 +24,9 @@ export function useContenu(connecte) {
       setContenu({
         // Même forme que data/recettes.js
         recettes: r.data.length ? r.data.map((x) => ({
-          id: x.id, n: x.nom, t: x.temps, s: x.repas, p: Number(x.p), c: Number(x.c), f: Number(x.f), i: x.ingredients, st: x.etapes,
+          id: x.id, n: x.nom, t: x.temps, s: x.repas, p: Number(x.p), c: Number(x.c), f: Number(x.f), i: x.ingredients, st: x.etapes, img: x.image_url,
         })) : RECETTES,
-        exercices: e.data.length ? e.data.map((x) => ({ id: x.id, muscle: x.muscle, nom: x.nom, lieu: x.lieu, series: x.series })) : EXERCICES,
+        exercices: e.data.length ? e.data.map((x) => ({ id: x.id, muscle: x.muscle, nom: x.nom, lieu: x.lieu, series: x.series, img: x.image_url })) : EXERCICES,
       });
     })();
   }, [connecte, version]);

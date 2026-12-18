@@ -44,6 +44,7 @@ export default function Recettes({ recettes, objectif, ouvrirRecette }) {
         {liste.map(({ r, repas, kcal, P, C, F }) => (
           <button key={r.id} type="button" onClick={() => ouvrirRecette(r.id, repas.id)}
             style={{ display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', background: '#fff', border: '1.5px solid var(--bordure)', borderRadius: 22, padding: 14, color: 'var(--texte)', width: '100%' }}>
+            {r.img && <img src={r.img} alt="" loading="lazy" style={{ width: 64, height: 64, borderRadius: 16, objectFit: 'cover', flex: 'none' }} />}
             <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
               <span className="surtitre">{repas.nom} · {r.t} min</span>
               <span style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.25 }}>{r.n}</span>
