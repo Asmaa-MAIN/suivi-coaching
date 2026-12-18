@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import Pastilles from '../components/Pastilles.jsx';
 import InstallerApp from '../components/InstallerApp.jsx';
+import { supabase } from '../lib/supabase.js';
 import { RYTHME, fr } from '../lib/calculs.js';
 
 // estCoach : seule la coach voit les boutons − / + de l'ajustement
@@ -152,6 +153,7 @@ function MonCompte({ compte }) {
     <div className="carte">
       <div className="surtitre" style={{ letterSpacing: '.06em' }}>Mon compte</div>
       <div style={{ fontSize: 14, color: 'var(--texte-2)' }}>Connectée avec {compte.email}</div>
+      <ChoisirMotDePasse />
       <button type="button" className="btn btn-contour" onClick={compte.deconnecter}>Me déconnecter</button>
       {!confirmer ? (
         <button type="button" className="btn btn-lien" style={{ alignSelf: 'flex-start' }} onClick={() => setConfirmer(true)}>
@@ -176,6 +178,41 @@ function Tuile({ titre, valeur }) {
     <div style={{ background: 'var(--prune-2)', borderRadius: 14, padding: 10 }}>
       <div style={{ fontSize: 12, color: '#E9D5FF' }}>{titre}</div>
       <div style={{ fontSize: 17, fontWeight: 700 }}>{valeur}</div>
+    </div>
+  );
+}
+
+// Choisir ou changer son mot de passe (pour se connecter sans attendre d'e-mail)
+function ChoisirMotDePasse() {
+  const [ouvert, setOuvert] = useState(false);
+  const [mdp, setMdp] = useState('');
+  const [etat, setEtat] = useState(''); // '', 'ok', ou un message d'erreur
+
+  const enregistrer = async () => {
+    if (mdp.length < 8) return setEtat('8 caractères minimum.');
+    const { error } = await supabase.auth.updateUser({ password: mdp });
+    if (error) { console.error(error); return setEtat("Le mot de passe n'a pas pu être enregistré. Réessaie."); }
+    setEtat('ok'); setMdp(''); setOuvert(false);
+  };
+
+  if (!ouvert) {
+    return (
+      <>
+        {etat === 'ok' && <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--violet-fonce)' }}>Mot de passe enregistré.</div>}
+        <button type="button" className="btn btn-contour" onClick={() => { setOuvert(true); setEtat(''); }}>Choisir mon mot de passe</button>
+      </>
+    );
+  }
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <label className="champ">Nouveau mot de passe (8 caractères minimum)
+        <input className="input" type="password" autoComplete="new-password" value={mdp} onChange={(e) => setMdp(e.target.value)} />
+      </label>
+      {etat && etat !== 'ok' && <div role="alert" style={{ color: 'var(--rose)', fontSize: 13, fontWeight: 700 }}>{etat}</div>}
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button type="button" className="btn btn-contour" style={{ flex: 1 }} onClick={() => setOuvert(false)}>Annuler</button>
+        <button type="button" className="btn btn-rose" style={{ flex: 1 }} onClick={enregistrer}>Enregistrer</button>
+      </div>
     </div>
   );
 }
