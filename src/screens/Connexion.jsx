@@ -64,9 +64,10 @@ export default function Connexion() {
           ) : (
             <form className="carte" onSubmit={verifierCode}>
               <div style={{ fontSize: 15, lineHeight: 1.4 }}>
-                On a envoyé un code à <b>{email}</b>. Regarde aussi dans les spams.
+                On t'a envoyé un e-mail à <b>{email}</b> (regarde aussi dans les spams).
+                Clique sur le lien qu'il contient, ou tape ici le code s'il y en a un.
               </div>
-              <label className="champ">Code reçu par e-mail
+              <label className="champ">Code reçu par e-mail (si tu en as un)
                 <input className="input" type="text" inputMode="numeric" autoComplete="one-time-code" required
                   maxLength={10} placeholder="123456" style={{ letterSpacing: '.2em', fontSize: 20 }}
                   value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
