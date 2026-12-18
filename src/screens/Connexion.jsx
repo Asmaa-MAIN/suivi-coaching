@@ -5,6 +5,7 @@
 // =====================================================================
 import { useState } from 'react';
 import { supabase } from '../lib/supabase.js';
+import InstallerApp from '../components/InstallerApp.jsx';
 
 export default function Connexion() {
   const [email, setEmail] = useState('');
@@ -66,6 +67,8 @@ export default function Connexion() {
           )}
 
           {message && <div role="alert" style={{ color: 'var(--rose)', fontWeight: 700, fontSize: 14 }}>{message}</div>}
+
+          <InstallerApp />
         </div>
       </main>
     </div>

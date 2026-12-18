@@ -4,6 +4,7 @@
 // =====================================================================
 import { useState } from 'react';
 import Pastilles from '../components/Pastilles.jsx';
+import InstallerApp from '../components/InstallerApp.jsx';
 import { RYTHME, fr } from '../lib/calculs.js';
 
 // estCoach : seule la coach voit les boutons − / + de l'ajustement
@@ -129,6 +130,8 @@ export default function Profil({ profil, setProfil, plan, estCoach = true, compt
       <div className="mention">
         Estimations indicatives (formule Mifflin-St Jeor). Ne remplace pas l'avis d'un professionnel de santé.
       </div>
+
+      <InstallerApp />
 
       {compte && <MonCompte compte={compte} />}
     </div>
