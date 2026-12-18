@@ -72,12 +72,26 @@ export function useDonneesSupabase(idUtilisatrice) {
   useEffect(() => {
     let annule = false;
     (async () => {
-      const [{ data: p, error: e1 }, { data: j, error: e2 }] = await Promise.all([
-        supabase.from('profils').select('*').eq('id', idUtilisatrice).single(),
+      let [{ data: p, error: e1 }, { data: j, error: e2 }] = await Promise.all([
+        supabase.from('profils').select('*').eq('id', idUtilisatrice).maybeSingle(),
         supabase.from('journal').select('mange, extra').eq('cliente', idUtilisatrice).eq('jour', jour).maybeSingle(),
       ]);
+      // Compte créé avant la base de données : son profil n'existe pas encore, on le crée
+      if (!e1 && !p) {
+        const { data: { user } } = await supabase.auth.getUser();
+        ({ data: p, error: e1 } = await supabase.from('profils')
+          .insert({ id: idUtilisatrice, email: user?.email }).select('*').single());
+      }
       if (annule) return;
-      if (e1 || e2) { setErreur('Impossible de charger tes données. Vérifie ta connexion internet.'); console.error(e1 || e2); return; }
+      if (e1 || e2) {
+        const e = e1 || e2;
+        console.error(e);
+        // Le détail technique aide à comprendre le problème (ex. table absente)
+        setErreur('Impossible de charger tes données. ' + (e.code === '42P01' || e.code === 'PGRST205'
+          ? "La base de données n'est pas encore créée dans Supabase."
+          : 'Vérifie ta connexion internet.') + ' (' + (e.code || '') + ' ' + (e.message || '') + ')');
+        return;
+      }
       setRole(p.role);
       setConsentement(p.consentement);
       setProfil(VERS_ECRAN(p));
