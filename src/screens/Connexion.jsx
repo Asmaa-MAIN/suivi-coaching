@@ -16,7 +16,11 @@ export default function Connexion() {
   const envoyerCode = async (e) => {
     e.preventDefault();
     setOccupe(true); setMessage('');
-    const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
+    const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: {
+        shouldCreateUser: true,
+        // Si l'e-mail contient un lien au lieu d'un code, le lien ramène ici
+        emailRedirectTo: window.location.origin,
+      } });
     setOccupe(false);
     if (error) {
       console.error(error);
