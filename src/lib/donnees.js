@@ -31,7 +31,7 @@ export function useDonneesLocales() {
 // ---------------------------------------------------------------------
 
 // Les noms dans la base (français) <-> les noms utilisés par les écrans
-const VERS_ECRAN = (l) => ({
+export const VERS_ECRAN = (l) => ({
   name: l.prenom ?? '',
   age: l.age == null ? '' : String(l.age),
   height: l.taille == null ? '' : String(l.taille),
@@ -45,7 +45,8 @@ const VERS_BASE = (p) => ({
   prenom: p.name || null,
   age: nombre(p.age), taille: nombre(p.height), poids: nombre(p.weight), poids_vise: nombre(p.goal),
   activite: p.act, rythme: p.rate, seances: p.sessions, lieu: p.where, priorite: p.prio,
-  // ajust_coach n'est pas envoyé : seule la coach peut le changer
+  // Si une cliente essaie de le changer, la base de données l'en empêche : seule la coach le peut
+  ajust_coach: p.coach || 0,
 });
 
 /** Appelle "enregistrer" 700 ms après le dernier changement (évite d'écrire à chaque lettre tapée) */
@@ -79,12 +80,13 @@ export function useDonneesSupabase(idUtilisatrice) {
         supabase.from('journal').select('mange, extra').eq('cliente', idUtilisatrice).eq('jour', jour).maybeSingle(),
       ]);
       // Compte créé avant la base de données : son profil n'existe pas encore, on le crée
-      if (!e1 && !p) {
-        const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!e1 && !p && user?.id === idUtilisatrice) {
         ({ data: p, error: e1 } = await supabase.from('profils')
           .insert({ id: idUtilisatrice, email: user?.email }).select('*').single());
       }
       if (annule) return;
+      if (!e1 && !p) e1 = { code: '', message: 'Profil introuvable.' };
       if (e1 || e2) {
         const e = e1 || e2;
         console.error(e);

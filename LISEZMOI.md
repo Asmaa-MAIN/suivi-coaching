@@ -11,7 +11,7 @@ Le design reprend fidèlement `Design-prototype.html`.
 | 2 | Journal du jour (anneau, macros, 4 repas, « mangé », « Remplacer », extras, détail recette) | ✅ fait |
 | 3 | Comptes (e-mail) cliente / coach + base de données Supabase | ✅ fait |
 | 4 | Onglets Recettes et Sport | ✅ fait |
-| 5 | Espace coach | à faire |
+| 5 | Espace coach | ✅ fait |
 | 6 | Courbe de poids, RGPD, mise en ligne | à faire |
 
 Deux modes :
@@ -49,10 +49,17 @@ Pour arrêter : `Ctrl + C` dans le Terminal.
 - `src/lib/calculs.js` : toutes les formules (métabolisme, déficit, macros, portions).
 - `src/data/recettes.js` : les recettes d'exemple.
 - `src/data/repas.js` : les 4 repas et leur part des calories.
-- `src/screens/` : un fichier par écran (Connexion, Consentement, Profil, Aujourd'hui, Détail recette).
+- `src/screens/` : un fichier par écran (Connexion, Consentement, Profil, Aujourd'hui, Recettes, Sport, Coach, formulaires).
 - `src/config.js` : les 2 infos de ton projet Supabase.
 - `src/lib/donnees.js` : chargement et enregistrement des données.
 
 ## Rappel
 
 Estimations indicatives, ce n'est pas un avis médical.
+
+## Espace coach
+
+Visible seulement si ton profil a le rôle « coach » (onglet Coach en bas).
+- **Mes clientes** : la liste, avec leur objectif et leur dernière activité. Touche une cliente pour ouvrir son app :
+  tu peux ajuster ses calories (− / + dans Profil), changer ses repas et ses exercices.
+- **Recettes / Exercices** : ajoute les tiens, ou masque ceux que tu ne veux plus proposer.

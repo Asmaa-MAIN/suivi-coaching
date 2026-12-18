@@ -11,6 +11,7 @@ import { EXERCICES } from '../data/exercices.js';
 
 export function useContenu(connecte) {
   const [contenu, setContenu] = useState({ recettes: RECETTES, exercices: EXERCICES });
+  const [version, setVersion] = useState(0); // +1 pour recharger après une modification de la coach
 
   useEffect(() => {
     if (!connecte) return;
@@ -28,7 +29,7 @@ export function useContenu(connecte) {
         exercices: e.data.length ? e.data.map((x) => ({ id: x.id, muscle: x.muscle, nom: x.nom, lieu: x.lieu, series: x.series })) : EXERCICES,
       });
     })();
-  }, [connecte]);
+  }, [connecte, version]);
 
-  return contenu;
+  return { ...contenu, recharger: () => setVersion((v) => v + 1) };
 }

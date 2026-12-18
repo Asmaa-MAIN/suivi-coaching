@@ -10,13 +10,19 @@ import Aujourdhui from './screens/Aujourdhui.jsx';
 import DetailRecette from './screens/DetailRecette.jsx';
 import Recettes from './screens/Recettes.jsx';
 import Sport from './screens/Sport.jsx';
+import Coach from './screens/Coach.jsx';
 import { useContenu } from './lib/contenu.js';
 import { REPAS_PAR_ID } from './data/repas.js';
 import { calculerPlan } from './lib/calculs.js';
 
-export default function Interface({ donnees, compte }) {
-  const { profil, setProfil, choix, setChoix, journal, setJournal, remplacements, setRemplacements, role, erreur } = donnees;
-  const { recettes, exercices } = useContenu(Boolean(compte)); // compte = null en mode démo
+// connecte    : true avec Supabase, false en mode démo
+// compte      : { email, deconnecter, supprimerCompte } pour la personne connectée
+// estCoach    : la personne connectée est la coach (onglet Coach, ajustement des calories)
+// vueCoach    : { nom, retour } quand la coach regarde l'app d'une cliente
+// ouvrirCliente : appelé quand la coach choisit une cliente dans sa liste
+export default function Interface({ donnees, connecte = false, compte = null, estCoach = false, vueCoach = null, ouvrirCliente }) {
+  const { profil, setProfil, choix, setChoix, journal, setJournal, remplacements, setRemplacements, erreur } = donnees;
+  const { recettes, exercices, recharger } = useContenu(connecte);
 
   // Nouvelle cliente sans poids renseigné : on commence par le profil
   const [onglet, setOnglet] = useState(profil.weight ? 'today' : 'profile');
@@ -48,6 +54,15 @@ export default function Interface({ donnees, compte }) {
         </div>
       )}
 
+      {vueCoach && (
+        <div style={{ background: 'var(--violet)', color: '#fff', display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px 8px 18px', paddingTop: 'calc(8px + env(safe-area-inset-top))' }}>
+          <div style={{ flex: 1, fontSize: 14, lineHeight: 1.3 }}>
+            Tu vois l'app de <b>{vueCoach.nom}</b>. Tes changements sont enregistrés pour elle.
+          </div>
+          <button type="button" className="btn" style={{ background: '#fff', color: 'var(--violet-fonce)', border: 0, flex: 'none' }} onClick={vueCoach.retour}>Retour</button>
+        </div>
+      )}
+
       {/* key : on repart en haut de l'écran à chaque changement d'onglet */}
       <main className="contenu" key={onglet}>
         {onglet === 'today' && (
@@ -66,7 +81,10 @@ export default function Interface({ donnees, compte }) {
           <Sport profil={profil} exercices={exercices} remplacements={remplacements} setRemplacements={setRemplacements} />
         )}
         {onglet === 'profile' && (
-          <Profil profil={profil} setProfil={setProfil} plan={plan} estCoach={role === 'coach'} compte={compte} />
+          <Profil profil={profil} setProfil={setProfil} plan={plan} estCoach={estCoach || !connecte} compte={compte} />
+        )}
+        {onglet === 'coach' && estCoach && (
+          <Coach ouvrirCliente={ouvrirCliente} rechargerContenu={recharger} />
         )}
       </main>
 
@@ -78,7 +96,7 @@ export default function Interface({ donnees, compte }) {
         />
       )}
 
-      <BarreOnglets actif={detail ? null : onglet} onChange={changerOnglet} />
+      <BarreOnglets actif={detail ? null : onglet} onChange={changerOnglet} avecCoach={estCoach && !vueCoach} />
     </div>
   );
 }

@@ -17,7 +17,7 @@ export default function App() {
 }
 
 function AppDemo() {
-  return <Interface donnees={useDonneesLocales()} compte={null} />;
+  return <Interface donnees={useDonneesLocales()} />;
 }
 
 function AppConnectee() {
@@ -37,6 +37,7 @@ function AppConnectee() {
 
 function EspaceCliente({ session }) {
   const donnees = useDonneesSupabase(session.user.id);
+  const [clienteOuverte, setClienteOuverte] = useState(null); // { id, nom } quand la coach regarde une cliente
   const deconnecter = () => supabase.auth.signOut();
 
   // RGPD : supprime le compte et toutes les données (journal, poids...)
@@ -49,7 +50,22 @@ function EspaceCliente({ session }) {
 
   if (!donnees.pret) return <Chargement message={donnees.erreur} />;
   if (!donnees.consentement) return <Consentement accepter={donnees.accepterConsentement} deconnecter={deconnecter} />;
-  return <Interface donnees={donnees} compte={{ email: session.user.email, deconnecter, supprimerCompte }} />;
+
+  const estCoach = donnees.role === 'coach';
+  if (estCoach && clienteOuverte) {
+    return <VueCliente key={clienteOuverte.id} cliente={clienteOuverte} retour={() => setClienteOuverte(null)} />;
+  }
+  return (
+    <Interface donnees={donnees} connecte estCoach={estCoach} ouvrirCliente={setClienteOuverte}
+      compte={{ email: session.user.email, deconnecter, supprimerCompte }} />
+  );
+}
+
+// La coach voit et modifie l'app d'une cliente (profil, ajustement, repas, exercices)
+function VueCliente({ cliente, retour }) {
+  const donnees = useDonneesSupabase(cliente.id);
+  if (!donnees.pret) return <Chargement message={donnees.erreur} />;
+  return <Interface donnees={donnees} connecte estCoach vueCoach={{ nom: cliente.nom, retour }} />;
 }
 
 function Chargement({ message }) {

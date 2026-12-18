@@ -5,11 +5,14 @@ const ONGLETS = [
   { id: 'sport', libelle: 'Sport', icone: <path d="M7 6v12M3.5 9v6M17 6v12M20.5 9v6M7 12h10" /> },
   { id: 'profile', libelle: 'Profil', icone: <><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></> },
 ];
+// Onglet supplémentaire, visible seulement pour la coach
+const ONGLET_COACH = { id: 'coach', libelle: 'Coach', icone: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.8.8 3 2.4 3 5.2" /></> };
 
-export default function BarreOnglets({ actif, onChange }) {
+export default function BarreOnglets({ actif, onChange, avecCoach = false }) {
+  const onglets = avecCoach ? [...ONGLETS, ONGLET_COACH] : ONGLETS;
   return (
     <nav className="onglets">
-      {ONGLETS.map((o) => (
+      {onglets.map((o) => (
         <button
           key={o.id}
           type="button"
