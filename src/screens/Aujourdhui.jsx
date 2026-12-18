@@ -4,17 +4,19 @@
 // =====================================================================
 import { useState } from 'react';
 import { REPAS } from '../data/repas.js';
-import { RECETTES } from '../data/recettes.js';
 import { recettePourRepas, fr } from '../lib/calculs.js';
 
 const CIRCONFERENCE = 351.86; // périmètre du cercle de l'anneau (rayon 56)
 
-export default function Aujourdhui({ prenom, plan, choix, journal, setJournal, remplacerRepas, ouvrirRecette }) {
+export default function Aujourdhui({ recettes, prenom, plan, choix, journal, setJournal, remplacerRepas, ouvrirRecette }) {
   const [extraSaisi, setExtraSaisi] = useState('');
 
   // Le menu du jour : pour chaque repas, la recette choisie avec sa portion ajustée
   const menu = REPAS.map((repas) => {
-    const recette = RECETTES.find((r) => r.id === (choix[repas.id] || repas.defaut));
+    // Recette choisie ; si elle n'existe plus, la recette par défaut ou la première possible
+    const recette = recettes.find((r) => r.id === choix[repas.id])
+      || recettes.find((r) => r.id === repas.defaut)
+      || recettes.find((r) => r.s.includes(repas.id));
     const valeurs = recettePourRepas(recette, repas, plan.objectif);
     return { repas, recette, ...valeurs, mange: !!journal.mange[repas.id] };
   });

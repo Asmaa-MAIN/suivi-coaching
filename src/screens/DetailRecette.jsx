@@ -3,11 +3,10 @@
 //  étapes, et bouton pour la choisir pour un repas.
 // =====================================================================
 import { REPAS_PAR_ID } from '../data/repas.js';
-import { RECETTES } from '../data/recettes.js';
 import { recettePourRepas, quantiteIngredient, fr } from '../lib/calculs.js';
 
-export default function DetailRecette({ idRecette, idRepas, objectif, fermer, choisir }) {
-  const r = RECETTES.find((x) => x.id === idRecette);
+export default function DetailRecette({ recettes, idRecette, idRepas, objectif, fermer, choisir }) {
+  const r = recettes.find((x) => x.id === idRecette);
   if (!r) return null;
   const repas = REPAS_PAR_ID[idRepas] || REPAS_PAR_ID[r.s[0]];
   const v = recettePourRepas(r, repas, objectif);

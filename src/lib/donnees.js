@@ -19,9 +19,10 @@ export function useDonneesLocales() {
   const [profil, setProfil] = useStockage('profil', PROFIL_DEFAUT);
   const [choix, setChoix] = useStockage('choix-repas', {});
   const [journal, setJournal] = useStockage('journal-' + cleDuJour(), JOURNAL_VIDE);
+  const [remplacements, setRemplacements] = useStockage('remplacements-exercices', {});
   return {
     pret: true, role: 'cliente', consentement: true,
-    profil, setProfil, choix, setChoix, journal, setJournal,
+    profil, setProfil, choix, setChoix, journal, setJournal, remplacements, setRemplacements,
   };
 }
 
@@ -66,6 +67,7 @@ export function useDonneesSupabase(idUtilisatrice) {
   const [profil, setProfil] = useState(PROFIL_DEFAUT);
   const [choix, setChoix] = useState({});
   const [journal, setJournal] = useState(JOURNAL_VIDE);
+  const [remplacements, setRemplacements] = useState({});
   const jour = cleDuJour();
 
   // 1. Chargement au démarrage
@@ -96,6 +98,7 @@ export function useDonneesSupabase(idUtilisatrice) {
       setConsentement(p.consentement);
       setProfil(VERS_ECRAN(p));
       setChoix(p.choix_repas || {});
+      setRemplacements(p.remplacements || {});
       if (j) setJournal({ mange: j.mange || {}, extra: j.extra || 0 });
       setPret(true);
     })();
@@ -123,6 +126,11 @@ export function useDonneesSupabase(idUtilisatrice) {
     signalerErreur(error);
   }, pret);
 
+  useEnregistrementDiffere(remplacements, async (r) => {
+    const { error } = await supabase.from('profils').update({ remplacements: r }).eq('id', idUtilisatrice);
+    signalerErreur(error);
+  }, pret);
+
   useEnregistrementDiffere(journal, async (j) => {
     const { error } = await supabase.from('journal').upsert({ cliente: idUtilisatrice, jour, mange: j.mange, extra: j.extra || 0 });
     signalerErreur(error);
@@ -138,6 +146,6 @@ export function useDonneesSupabase(idUtilisatrice) {
 
   return {
     pret, erreur, role, consentement, accepterConsentement,
-    profil, setProfil, choix, setChoix, journal, setJournal,
+    profil, setProfil, choix, setChoix, journal, setJournal, remplacements, setRemplacements,
   };
 }

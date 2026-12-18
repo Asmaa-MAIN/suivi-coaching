@@ -8,13 +8,15 @@ import BarreOnglets from './components/BarreOnglets.jsx';
 import Profil from './screens/Profil.jsx';
 import Aujourdhui from './screens/Aujourdhui.jsx';
 import DetailRecette from './screens/DetailRecette.jsx';
-import BientotDispo from './screens/BientotDispo.jsx';
-import { RECETTES } from './data/recettes.js';
+import Recettes from './screens/Recettes.jsx';
+import Sport from './screens/Sport.jsx';
+import { useContenu } from './lib/contenu.js';
 import { REPAS_PAR_ID } from './data/repas.js';
 import { calculerPlan } from './lib/calculs.js';
 
 export default function Interface({ donnees, compte }) {
-  const { profil, setProfil, choix, setChoix, journal, setJournal, role, erreur } = donnees;
+  const { profil, setProfil, choix, setChoix, journal, setJournal, remplacements, setRemplacements, role, erreur } = donnees;
+  const { recettes, exercices } = useContenu(Boolean(compte)); // compte = null en mode démo
 
   // Nouvelle cliente sans poids renseigné : on commence par le profil
   const [onglet, setOnglet] = useState(profil.weight ? 'today' : 'profile');
@@ -30,7 +32,7 @@ export default function Interface({ donnees, compte }) {
 
   // « Remplacer » : passe à la recette suivante possible pour ce repas
   const remplacerRepas = (idRepas) => {
-    const possibles = RECETTES.filter((r) => r.s.includes(idRepas));
+    const possibles = recettes.filter((r) => r.s.includes(idRepas));
     const actuelle = choix[idRepas] || REPAS_PAR_ID[idRepas].defaut;
     const i = possibles.findIndex((r) => r.id === actuelle);
     choisirRecette(idRepas, possibles[(i + 1) % possibles.length].id);
@@ -50,17 +52,18 @@ export default function Interface({ donnees, compte }) {
       <main className="contenu" key={onglet}>
         {onglet === 'today' && (
           <Aujourdhui
-            prenom={profil.name} plan={plan} choix={choix}
+            recettes={recettes} prenom={profil.name} plan={plan} choix={choix}
             journal={journal} setJournal={setJournal}
             remplacerRepas={remplacerRepas}
             ouvrirRecette={(idRecette, idRepas) => setDetail({ idRecette, idRepas })}
           />
         )}
         {onglet === 'recipes' && (
-          <BientotDispo titre="Recettes faciles" texte="La liste des recettes arrive à l'étape 4. En attendant, ouvre une recette depuis ton menu du jour avec « Voir la recette »." />
+          <Recettes recettes={recettes} objectif={plan.objectif}
+            ouvrirRecette={(idRecette, idRepas) => setDetail({ idRecette, idRepas })} />
         )}
         {onglet === 'sport' && (
-          <BientotDispo titre="Mon programme" texte="Ton programme sportif de la semaine arrive à l'étape 4. Tes choix (séances, lieu, priorité) sont déjà enregistrés dans ton profil." />
+          <Sport profil={profil} exercices={exercices} remplacements={remplacements} setRemplacements={setRemplacements} />
         )}
         {onglet === 'profile' && (
           <Profil profil={profil} setProfil={setProfil} plan={plan} estCoach={role === 'coach'} compte={compte} />
@@ -69,7 +72,7 @@ export default function Interface({ donnees, compte }) {
 
       {detail && (
         <DetailRecette
-          idRecette={detail.idRecette} idRepas={detail.idRepas} objectif={plan.objectif}
+          recettes={recettes} idRecette={detail.idRecette} idRepas={detail.idRepas} objectif={plan.objectif}
           fermer={() => setDetail(null)}
           choisir={(idRepas, idRecette) => { choisirRecette(idRepas, idRecette); setDetail(null); setOnglet('today'); }}
         />

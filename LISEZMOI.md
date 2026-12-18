@@ -9,8 +9,8 @@ Le design reprend fidèlement `Design-prototype.html`.
 |---|---|---|
 | 1 | Profil et calculs (Mifflin-St Jeor, plancher 1 200 kcal, ajustement coach, macros) | ✅ fait |
 | 2 | Journal du jour (anneau, macros, 4 repas, « mangé », « Remplacer », extras, détail recette) | ✅ fait |
-| 3 | Comptes (e-mail) cliente / coach + base de données Supabase | 🔧 en cours |
-| 4 | Onglets Recettes et Sport | à faire |
+| 3 | Comptes (e-mail) cliente / coach + base de données Supabase | ✅ fait |
+| 4 | Onglets Recettes et Sport | ✅ fait |
 | 5 | Espace coach | à faire |
 | 6 | Courbe de poids, RGPD, mise en ligne | à faire |
 
