@@ -52,10 +52,10 @@ export default function Sport({ profil, exercices, remplacements, setRemplacemen
                     const exo = parId[e.id];
                     return (
                       <div key={e.cle} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--fond)', borderRadius: 16, padding: 10 }}>
-                        {/* Photo (animée départ / arrivée) : touche pour voir comment faire */}
+                        {/* Illustration de l'exercice : touche pour la voir en grand */}
                         <button type="button" aria-label={`Comment faire : ${exo.nom}`} onClick={() => setPhoto(exo)}
-                          style={{ flex: 'none', width: 60, height: 60, padding: 0, border: 0, borderRadius: 12, overflow: 'hidden', background: 'var(--violet-clair)', color: 'var(--violet-fonce)', fontSize: 11, fontWeight: 700 }}>
-                          {exo.photos.length ? <PhotosAnimees photos={exo.photos} /> : 'Vidéo'}
+                          style={{ flex: 'none', width: 84, height: 60, padding: 0, border: 0, borderRadius: 12, overflow: 'hidden', background: exo.photos.length ? '#fff' : 'var(--violet-clair)', color: 'var(--violet-fonce)', fontSize: 11, fontWeight: 700 }}>
+                          {exo.photos.length ? <PhotosAnimees photos={exo.photos} entiere /> : 'Vidéo'}
                         </button>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--violet-fonce)' }}>{e.muscle}</div>
@@ -74,15 +74,15 @@ export default function Sport({ profil, exercices, remplacements, setRemplacemen
         })}
       </div>
 
-      {/* Fiche « comment faire » : photos en grand + lien vers des vidéos */}
+      {/* Fiche « comment faire » : illustration en grand + lien vers des vidéos */}
       {photo && (
         <div role="dialog" aria-label={photo.nom} onClick={() => setPhoto(null)}
           style={{ position: 'fixed', inset: 0, zIndex: 20, background: 'rgba(30, 8, 45, .88)', padding: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div onClick={(ev) => ev.stopPropagation()}
             style={{ width: '100%', maxWidth: 440, background: '#fff', borderRadius: 28, padding: 16, display: 'flex', flexDirection: 'column', gap: 12, color: 'var(--texte)' }}>
             {photo.photos.length > 0 && (
-              <div style={{ borderRadius: 20, overflow: 'hidden', aspectRatio: '3 / 2', background: 'var(--piste)' }}>
-                <PhotosAnimees photos={photo.photos} legendes />
+              <div style={{ borderRadius: 20, overflow: 'hidden', aspectRatio: '5 / 3', background: '#fff', border: '1px solid var(--piste)' }}>
+                <PhotosAnimees photos={photo.photos} legendes entiere />
               </div>
             )}
             <div>

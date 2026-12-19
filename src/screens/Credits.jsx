@@ -10,7 +10,7 @@ export default function Credits({ fermer }) {
         <button type="button" className="btn btn-lien" style={{ alignSelf: 'flex-start', color: 'var(--violet-fonce)', fontSize: 15 }} onClick={fermer}>← Retour</button>
         <h1 className="h1" style={{ marginTop: 0, fontSize: 28 }}>Crédits photos</h1>
         <div className="carte" style={{ fontSize: 14, lineHeight: 1.5 }}>
-          <div><b>Exercices</b> : photos de la base « free-exercise-db », dans le domaine public.</div>
+          <div><b>Exercices</b> : illustrations fournies par la coach.</div>
           <div><b>Recettes</b> : photos d'illustration de Wikimedia Commons. Le plat montré peut varier un peu de la recette.</div>
         </div>
         <div className="carte" style={{ gap: 8 }}>
