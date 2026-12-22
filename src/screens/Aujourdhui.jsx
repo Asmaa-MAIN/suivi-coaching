@@ -5,11 +5,14 @@
 import { useState } from 'react';
 import { REPAS } from '../data/repas.js';
 import { recettePourRepas, fr } from '../lib/calculs.js';
+import { useFeter } from '../components/Celebration.jsx';
+import { messageRepas, messageJourneeFinie, noterJourActif } from '../lib/encouragements.js';
 
 const CIRCONFERENCE = 351.86; // périmètre du cercle de l'anneau (rayon 56)
 
 export default function Aujourdhui({ recettes, prenom, plan, choix, journal, setJournal, remplacerRepas, ouvrirRecette }) {
   const [extraSaisi, setExtraSaisi] = useState('');
+  const feter = useFeter();
 
   // Le menu du jour : pour chaque repas, la recette choisie avec sa portion ajustée
   const menu = REPAS.map((repas) => {
@@ -33,8 +36,21 @@ export default function Aujourdhui({ recettes, prenom, plan, choix, journal, set
     { libelle: 'Lipides', actuel: somme('F'), but: plan.lipides, couleur: '#E58BB8' },
   ];
 
-  const basculerMange = (idRepas) =>
-    setJournal((j) => ({ ...j, mange: { ...j.mange, [idRepas]: !j.mange[idRepas] } }));
+  const basculerMange = (idRepas) => {
+    const coche = !journal.mange[idRepas];
+    setJournal((j) => ({ ...j, mange: { ...j.mange, [idRepas]: coche } }));
+    if (!coche) return; // on décoche : pas de message
+
+    // Un petit mot doux à chaque repas, et une fête quand les 4 sont cochés
+    noterJourActif();
+    const tousCoches = REPAS.every((r) => r.id === idRepas || journal.mange[r.id]);
+    if (tousCoches) {
+      feter({ grand: true, emoji: '🥳', titre: 'Journée réussie !', texte: messageJourneeFinie(prenom), bouton: 'Merci 💖' });
+    } else {
+      const restants = REPAS.filter((r) => r.id !== idRepas && !journal.mange[r.id]).length;
+      feter({ titre: messageRepas(idRepas, prenom), texte: `Encore ${restants} repas et ta journée est bouclée.` });
+    }
+  };
 
   const ajouterExtra = () => {
     const v = parseInt(extraSaisi, 10);
@@ -97,7 +113,7 @@ export default function Aujourdhui({ recettes, prenom, plan, choix, journal, set
           <div key={m.repas.id} className="carte" style={{ padding: 14, gap: 10, borderColor: m.mange ? 'var(--rose)' : 'var(--bordure)' }}>
             <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
               <button
-                type="button" aria-label="Marquer comme mangé" aria-pressed={m.mange}
+                type="button" aria-label="Marquer comme mangé" aria-pressed={m.mange} className={m.mange ? 'coche-pop' : undefined}
                 onClick={() => basculerMange(m.repas.id)}
                 style={{ flex: 'none', width: 44, height: 44, borderRadius: '50%', border: '2px solid var(--rose)', background: m.mange ? 'var(--rose)' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
               >

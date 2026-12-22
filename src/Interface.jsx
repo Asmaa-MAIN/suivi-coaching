@@ -3,7 +3,7 @@
 //  Reçoit les données (profil, choix des repas, journal du jour) déjà
 //  chargées, en mode démo ou depuis Supabase.
 // =====================================================================
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import BarreOnglets from './components/BarreOnglets.jsx';
 import Profil from './screens/Profil.jsx';
 import Aujourdhui from './screens/Aujourdhui.jsx';
@@ -14,6 +14,9 @@ import Coach from './screens/Coach.jsx';
 import { useContenu } from './lib/contenu.js';
 import { REPAS_PAR_ID } from './data/repas.js';
 import { calculerPlan } from './lib/calculs.js';
+import { FournisseurCelebration, useFeter } from './components/Celebration.jsx';
+import { messageBienvenue, serieActuelle } from './lib/encouragements.js';
+import { cleDuJour } from './lib/stockage.js';
 
 // connecte    : true avec Supabase, false en mode démo
 // compte      : { email, deconnecter, supprimerCompte } pour la personne connectée
@@ -48,6 +51,10 @@ export default function Interface({ donnees, connecte = false, compte = null, es
 
   return (
     <div className="app">
+     <FournisseurCelebration>
+      {/* Petit mot doux quand elle ouvre l'app (pas quand la coach regarde l'app d'une cliente) */}
+      {!vueCoach && <Bienvenue prenom={profil.name} />}
+
       {erreur && (
         <div role="alert" style={{ background: 'var(--rose)', color: '#fff', fontSize: 14, fontWeight: 700, padding: '10px 18px', paddingTop: 'calc(10px + env(safe-area-inset-top))' }}>
           {erreur}
@@ -97,6 +104,29 @@ export default function Interface({ donnees, connecte = false, compte = null, es
       )}
 
       <BarreOnglets actif={detail ? null : onglet} onChange={changerOnglet} avecCoach={estCoach && !vueCoach} />
+     </FournisseurCelebration>
     </div>
   );
+}
+
+// Message d'accueil : grande carte à la première ouverture de la journée,
+// petite bulle les fois suivantes.
+function Bienvenue({ prenom }) {
+  const feter = useFeter();
+  const dejaFait = useRef(false);
+  useEffect(() => {
+    if (dejaFait.current) return;
+    dejaFait.current = true;
+    const { titre, texte } = messageBienvenue(prenom, serieActuelle());
+    let premiereDuJour = false;
+    try {
+      premiereDuJour = localStorage.getItem('bienvenue') !== cleDuJour();
+      localStorage.setItem('bienvenue', cleDuJour());
+    } catch { /* rien */ }
+    // Petit délai : on laisse l'écran s'afficher d'abord
+    setTimeout(() => feter(premiereDuJour
+      ? { grand: true, confettis: false, vibrer: false, emoji: '🌸', titre, texte, bouton: "C'est parti !" }
+      : { titre, duree: 3500, vibrer: false }), 500);
+  }, [feter, prenom]);
+  return null;
 }
